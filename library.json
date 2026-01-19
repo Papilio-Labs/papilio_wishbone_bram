@@ -1,0 +1,89 @@
+{
+  "name": "papilio_wishbone_bram",
+  "version": "0.3.0",
+  "description": "Wishbone BRAM Slave - Block RAM with 8/16/32-bit access via byte-by-byte operations",
+  "keywords": [
+    "wishbone",
+    "bram",
+    "memory",
+    "fpga",
+    "papilio"
+  ],
+  "authors": [
+    {
+      "name": "Papilio Labs",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": ["arduino"],
+  "platforms": ["espressif32"],
+  "dependencies": [
+    {
+      "name": "papilio_os",
+      "version": "*",
+      "optional": true
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Papilio-Labs/papilio_wishbone_bram.git"
+  },
+  "export": {
+    "include": [
+      "gateware/*.v",
+      "README.md",
+      "AI_SKILL.md",
+      "src/*.h",
+      "src/*.cpp",
+      "examples/**",
+      "tests/**"
+    ]
+  },
+  "papilio": {
+    "version": "1.0",
+    "gateware": {
+      "modules": [
+        {
+          "file": "gateware/wb_bram.v",
+          "module": "wb_bram",
+          "parameters": {
+            "ADDR_WIDTH": 12,
+            "DATA_WIDTH": 32
+          },
+          "description": "Wishbone Block RAM with configurable size"
+        }
+      ]
+    },
+    "wishbone": {
+      "type": "slave",
+      "address_range": "auto",
+      "data_width": 32,
+      "burst_support": true,
+      "features": ["read", "write", "burst"]
+    },
+    "esp32": {
+      "class": "PapilioWbBram",
+      "headers": ["PapilioWbBram.h"],
+      "init_params": {
+        "base_address": "{{wishbone.base_address}}",
+        "size": 4096
+      },
+      "init_code": "begin()",
+      "description": "Block RAM controller with byte-level access"
+    },
+    "cli": {
+      "enabled": true,
+      "os_plugin_class": "PapilioWbBramOS",
+      "os_plugin_header": "PapilioWbBram.h",
+      "commands": [
+        "info - Show BRAM configuration",
+        "read <addr> [8|16|32] - Read from address",
+        "write <addr> <value> [8|16|32] - Write to address",
+        "dump <start> [length] - Hex dump memory range",
+        "fill <start> <end> <value> - Fill memory range",
+        "tutorial - Interactive tutorial"
+      ]
+    }
+  }
+}
