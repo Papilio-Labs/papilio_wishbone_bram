@@ -20,8 +20,8 @@ module wb_bram #(
     parameter DATA_WIDTH = 32
 ) (
     // Wishbone interface
-    input  wire                     wb_clk_i,
-    input  wire                     wb_rst_i,
+    input  wire                     clk,
+    input  wire                     rst,
     input  wire                     wb_cyc_i,
     input  wire                     wb_stb_i,
     input  wire                     wb_we_i,
@@ -42,8 +42,8 @@ module wb_bram #(
     wire wb_valid = wb_cyc_i & wb_stb_i;
     
     // Single-cycle ACK for all accesses
-    always @(posedge wb_clk_i) begin
-        if (wb_rst_i) begin
+    always @(posedge clk) begin
+        if (rst) begin
             wb_ack_o <= 1'b0;
         end else begin
             wb_ack_o <= wb_valid & ~wb_ack_o;
@@ -55,7 +55,7 @@ module wb_bram #(
     
     // Write operation with byte enables
     integer i;
-    always @(posedge wb_clk_i) begin
+    always @(posedge clk) begin
         if (wb_valid & wb_we_i & ~wb_ack_o) begin
             for (i = 0; i < DATA_WIDTH/8; i = i + 1) begin
                 if (wb_sel_i[i]) begin
@@ -66,7 +66,7 @@ module wb_bram #(
     end
     
     // Read operation - registered output for proper BRAM inference
-    always @(posedge wb_clk_i) begin
+    always @(posedge clk) begin
         if (wb_valid & ~wb_we_i & ~wb_ack_o) begin
             wb_dat_o <= mem[word_addr];
         end
