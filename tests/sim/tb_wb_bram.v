@@ -19,8 +19,8 @@ module tb_wb_bram;
         .ADDR_WIDTH(12),     // 4KB = 2^12 bytes = 1024 32-bit words
         .DATA_WIDTH(32)
     ) dut (
-        .wb_clk_i(clk),
-        .wb_rst_i(rst),
+        .clk(clk),
+        .rst(rst),
         .wb_adr_i(wb_adr_i),
         .wb_dat_i(wb_dat_i),
         .wb_dat_o(wb_dat_o),
@@ -148,23 +148,23 @@ module tb_wb_bram;
         // Test 3: Byte enable testing
         $display("\n[TEST 4] Byte Enable Tests");
         wb_write(12'h010, 32'h00000000, 4'hF);  // Clear
-        wb_write(12'h010, 32'hFF000000, 4'h1);  // Write LSB only
+        wb_write(12'h010, 32'h000000FF, 4'h1);  // Write LSB only
         wb_read(12'h010, read_data);
         if (read_data !== 32'h000000FF) begin
             $display("  ERROR: Byte enable [0] failed, got 0x%08X", read_data);
             errors = errors + 1;
         end
         
-        wb_write(12'h010, 32'h00AA0000, 4'h2);  // Write byte 1
+        wb_write(12'h010, 32'h0000AA00, 4'h2);  // Write byte 1
         wb_read(12'h010, read_data);
         if (read_data !== 32'h0000AAFF) begin
             $display("  ERROR: Byte enable [1] failed, got 0x%08X", read_data);
             errors = errors + 1;
         end
         
-        wb_write(12'h010, 32'h0055AA00, 4'hC);  // Write upper 2 bytes
+        wb_write(12'h010, 32'h55AA0000, 4'hC);  // Write upper 2 bytes
         wb_read(12'h010, read_data);
-        if (read_data !== 32'h55AA AAFF) begin
+        if (read_data !== 32'h55AAAAFF) begin
             $display("  ERROR: Byte enable [3:2] failed, got 0x%08X", read_data);
             errors = errors + 1;
         end else begin
@@ -178,7 +178,6 @@ module tb_wb_bram;
         end
         $display("  Wrote 16 sequential words starting at 0x100");
         
-        errors = 0;
         for (i = 0; i < 16; i = i + 1) begin
             wb_read(12'h100 + (i * 4), read_data);
             if (read_data !== (32'h1000 + i)) begin

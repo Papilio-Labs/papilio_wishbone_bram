@@ -27,7 +27,18 @@
 #include <PapilioOS.h>
 #include <PapilioWbBram.h>
 
-// Create BRAM at base address 0x2000, 1KB size
+#include <SPI.h>
+#include <WishboneSPI.h>
+
+// Papilio RetroCade SPI pins (GPIO 1-4). Never use GPIO 10-13: GPIO12 couples into the reset line on GPIO13.
+#define SPI_CLK   1
+#define SPI_MOSI  2
+#define SPI_CS    3
+#define SPI_MISO  4
+
+SPIClass fpgaSPI;
+
+// BRAM on the extended tier at 0x2000, 1 KB of byte-addressable storage (wb_bram with ADDR_WIDTH 10)
 PapilioWbBram bram(0x2000, 1024);
 
 // Create OS plugin instance (auto-registers commands)
@@ -35,12 +46,13 @@ PapilioWbBramOS bramOS(&bram);
 
 void setup() {
     Serial.begin(115200);
-    while (!Serial) delay(10);
+    delay(1000);
     
     Serial.println("\n=== Papilio WB BRAM CLI Example ===\n");
     
     // Initialize Wishbone bus (required for hardware access)
-    // wishboneInit(&SPI, CS_PIN);  // Uncomment with your CS pin
+    fpgaSPI.begin(SPI_CLK, SPI_MISO, SPI_MOSI, SPI_CS);
+    wishboneInit(&fpgaSPI, SPI_CS);
     
     // Initialize BRAM
     bram.begin();
