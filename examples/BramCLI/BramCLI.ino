@@ -59,8 +59,8 @@ void setup() {
     // Initialize BRAM
     bram.begin();
     
-    // Create the plugin here, not as a global: PapilioOS is a global object in another file, and a
-    // plugin built before it exists could register its commands into an object that is then reset.
+    // With papilio_os 0.3.0 or newer the plugin may also be a global object (the command table does not
+    // depend on global construction order). Creating it here works with every version.
     static PapilioWbBramOS bramOS(&bram);   // registers the wb_bram commands
 
     // Initialize Papilio OS CLI
