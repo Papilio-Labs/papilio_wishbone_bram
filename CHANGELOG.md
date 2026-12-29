@@ -2,6 +2,11 @@
 
 All notable changes to the Papilio Wishbone BRAM library will be documented in this file.
 
+## [0.3.1] - 2026-12-29
+
+### Changed
+- The Papilio OS `tutorial` command is hidden from machine mode; requires papilio_os >=0.4.0
+
 ## [0.3.0] - 2026-01-16
 
 ### Fixed
