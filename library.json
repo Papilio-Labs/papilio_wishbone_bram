@@ -16,8 +16,12 @@
     }
   ],
   "license": "MIT",
-  "frameworks": ["arduino"],
-  "platforms": ["espressif32"],
+  "frameworks": [
+    "arduino"
+  ],
+  "platforms": [
+    "espressif32"
+  ],
   "dependencies": [
     {
       "name": "papilio_os",
@@ -32,50 +36,71 @@
   "export": {
     "include": [
       "gateware/*.v",
-      "README.md",
-      "AI_SKILL.md",
+      "gateware/*.sv",
+      "gateware/*.vhd",
+      "gateware/*.vh",
+      "gateware/constraints/*.cst",
       "src/*.h",
       "src/*.cpp",
       "examples/**",
-      "tests/**"
+      "tests/**",
+      "README.md",
+      "AI_SKILL.md"
     ]
   },
   "papilio": {
-    "version": "1.0",
     "gateware": {
       "modules": [
         {
           "file": "gateware/wb_bram.v",
-          "module": "wb_bram",
           "parameters": {
             "ADDR_WIDTH": 12,
             "DATA_WIDTH": 32
           },
-          "description": "Wishbone Block RAM with configurable size"
+          "description": "Wishbone Block RAM with configurable size",
+          "name": "wb_bram",
+          "ports": {
+            "clk": "System clock",
+            "rst": "Active-high reset",
+            "wb_adr_i": "Word address [ADDR_WIDTH-1:0]",
+            "wb_dat_i": "Write data",
+            "wb_dat_o": "Read data",
+            "wb_sel_i": "Byte select",
+            "wb_we_i": "Write enable",
+            "wb_cyc_i": "Cycle",
+            "wb_stb_i": "Strobe",
+            "wb_ack_o": "Acknowledge"
+          }
         }
       ]
     },
     "wishbone": {
       "type": "slave",
-      "address_range": "auto",
       "data_width": 32,
-      "burst_support": true,
-      "features": ["read", "write", "burst"]
+      "addr_width": 16,
+      "supports_burst": true,
+      "address_range": "auto (extended tier 0x2000-0xFFFF; size = 4 x 2^ADDR_WIDTH bytes)"
     },
     "esp32": {
       "class": "PapilioWbBram",
-      "headers": ["PapilioWbBram.h"],
-      "init_params": {
-        "base_address": "{{wishbone.base_address}}",
-        "size": 4096
-      },
-      "init_code": "begin()",
-      "description": "Block RAM controller with byte-level access"
+      "class_name": "PapilioWbBram",
+      "header": "PapilioWbBram.h",
+      "headers": [
+        "PapilioWbBram.h"
+      ],
+      "constructor_args": [
+        "${BASE_ADDR}",
+        "${SIZE}"
+      ],
+      "init_code": "${VAR}.begin();",
+      "dependencies": [
+        "papilio_wishbone_bus"
+      ]
     },
     "cli": {
       "enabled": true,
       "os_plugin_class": "PapilioWbBramOS",
-      "os_plugin_header": "PapilioWbBram.h",
+      "os_plugin_header": "PapilioWbBramOS.h",
       "commands": [
         "info - Show BRAM configuration",
         "read <addr> [8|16|32] - Read from address",
@@ -84,6 +109,8 @@
         "fill <start> <end> <value> - Fill memory range",
         "tutorial - Interactive tutorial"
       ]
-    }
+    },
+    "schema_version": "1.0",
+    "constraints": {}
   }
 }

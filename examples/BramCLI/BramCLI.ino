@@ -23,28 +23,46 @@
  *   wb_bram help                - Show all commands
  */
 
-#define ENABLE_PAPILIO_OS
+// The plugin code lives in the library, so it must be enabled for the whole build:
+// platformio.ini  ->  build_flags = -DENABLE_PAPILIO_OS
+#ifndef ENABLE_PAPILIO_OS
+#error "Add -DENABLE_PAPILIO_OS to build_flags in platformio.ini to build this CLI example"
+#endif
 #include <PapilioOS.h>
 #include <PapilioWbBram.h>
 
-// Create BRAM at base address 0x2000, 1KB size
+#include <SPI.h>
+#include <WishboneSPI.h>
+
+// Papilio RetroCade SPI pins (GPIO 1-4). Never use GPIO 10-13: GPIO12 couples into the reset line on GPIO13.
+#define SPI_CLK   1
+#define SPI_MOSI  2
+#define SPI_CS    3
+#define SPI_MISO  4
+
+SPIClass fpgaSPI;
+
+// BRAM on the extended tier at 0x2000, 1 KB of byte-addressable storage (wb_bram with ADDR_WIDTH 10)
 PapilioWbBram bram(0x2000, 1024);
 
-// Create OS plugin instance (auto-registers commands)
-PapilioWbBramOS bramOS(&bram);
 
 void setup() {
     Serial.begin(115200);
-    while (!Serial) delay(10);
+    delay(1000);
     
     Serial.println("\n=== Papilio WB BRAM CLI Example ===\n");
     
     // Initialize Wishbone bus (required for hardware access)
-    // wishboneInit(&SPI, CS_PIN);  // Uncomment with your CS pin
+    fpgaSPI.begin(SPI_CLK, SPI_MISO, SPI_MOSI, SPI_CS);
+    wishboneInit(&fpgaSPI, SPI_CS);
     
     // Initialize BRAM
     bram.begin();
     
+    // Create the plugin here, not as a global: PapilioOS is a global object in another file, and a
+    // plugin built before it exists could register its commands into an object that is then reset.
+    static PapilioWbBramOS bramOS(&bram);   // registers the wb_bram commands
+
     // Initialize Papilio OS CLI
     PapilioOS.begin();
     
