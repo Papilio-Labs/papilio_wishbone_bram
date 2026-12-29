@@ -49,9 +49,6 @@ private:
     static void handleFill(int argc, char** argv);
     static void handleTutorial(int argc, char** argv);
     
-    // Tutorial implementation
-    static void runTutorial();
-    static bool tutorialStep(int stepNum, const char* description, const char* command);
     
     // Helper functions
     static void printHexDump(uint16_t startAddr, uint16_t length);
