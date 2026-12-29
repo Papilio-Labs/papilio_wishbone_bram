@@ -19,7 +19,7 @@ Needs `papilio_wishbone_bus` (SPI-to-Wishbone bridge and `WishboneSPI.h`) and `p
 | `gateware/wb_bram.v` | Block RAM slave (top module of this library) |
 | `gateware/README.md` | Gateware ports, parameters and addressing |
 | `src/PapilioWbBram.h/.cpp` | Driver class |
-| `src/PapilioWbBramOS.h/.cpp` | Optional CLI plugin, compiled only when `ENABLE_PAPILIO_OS` is defined |
+| `src/PapilioWbBramOS.h/.cpp` | Optional CLI plugin, compiled only when `ENABLE_PAPILIO_OS` is defined for the build (`-DENABLE_PAPILIO_OS`) |
 | `examples/BramCLI` | Sketch with API and CLI |
 | `tests/sim`, `tests/hw` | Simulation and hardware tests |
 
@@ -82,14 +82,17 @@ ESP32 GPIO 1 = SPI CLK (FPGA A9), GPIO 2 = MOSI (L12), GPIO 3 = CS (J11), GPIO 4
 ## CLI (papilio_os)
 
 ```cpp
-#define ENABLE_PAPILIO_OS
+// platformio.ini: build_flags = -DENABLE_PAPILIO_OS
 #include <PapilioOS.h>
 #include <PapilioWbBram.h>
 
 PapilioWbBram bram(0x2000, 1024);
-PapilioWbBramOS bramOS(&bram);           // registers the commands
 
-void setup() { /* wishboneInit ... */ PapilioOS.begin(); }
+void setup() {
+  // ... wishboneInit, bram.begin() ...
+  static PapilioWbBramOS bramOS(&bram);   // registers the commands; build it here, not as a global
+  PapilioOS.begin();
+}
 void loop()  { PapilioOS.handle(); }
 ```
 

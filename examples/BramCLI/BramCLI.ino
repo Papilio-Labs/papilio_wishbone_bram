@@ -23,7 +23,11 @@
  *   wb_bram help                - Show all commands
  */
 
-#define ENABLE_PAPILIO_OS
+// The plugin code lives in the library, so it must be enabled for the whole build:
+// platformio.ini  ->  build_flags = -DENABLE_PAPILIO_OS
+#ifndef ENABLE_PAPILIO_OS
+#error "Add -DENABLE_PAPILIO_OS to build_flags in platformio.ini to build this CLI example"
+#endif
 #include <PapilioOS.h>
 #include <PapilioWbBram.h>
 
@@ -41,8 +45,6 @@ SPIClass fpgaSPI;
 // BRAM on the extended tier at 0x2000, 1 KB of byte-addressable storage (wb_bram with ADDR_WIDTH 10)
 PapilioWbBram bram(0x2000, 1024);
 
-// Create OS plugin instance (auto-registers commands)
-PapilioWbBramOS bramOS(&bram);
 
 void setup() {
     Serial.begin(115200);
@@ -57,6 +59,10 @@ void setup() {
     // Initialize BRAM
     bram.begin();
     
+    // Create the plugin here, not as a global: PapilioOS is a global object in another file, and a
+    // plugin built before it exists could register its commands into an object that is then reset.
+    static PapilioWbBramOS bramOS(&bram);   // registers the wb_bram commands
+
     // Initialize Papilio OS CLI
     PapilioOS.begin();
     
