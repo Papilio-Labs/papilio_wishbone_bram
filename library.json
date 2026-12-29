@@ -1,6 +1,6 @@
 {
   "name": "papilio_wishbone_bram",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Wishbone BRAM Slave - Block RAM with 8/16/32-bit access via byte-by-byte operations",
   "keywords": [
     "wishbone",
@@ -25,7 +25,7 @@
   "dependencies": [
     {
       "name": "papilio_os",
-      "version": ">=0.3.0",
+      "version": ">=0.4.0",
       "optional": true
     }
   ],

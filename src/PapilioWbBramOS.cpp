@@ -48,6 +48,8 @@ void PapilioWbBramOS::registerCommands() {
                               "Fill range: wb_bram fill <start> <end> <value>", fillArgs, 3, false);
     PapilioOS.registerCommand("wb_bram", "tutorial", handleTutorial,
                               "Interactive step-by-step tutorial");
+    // Interactive tutorial: for people only, never listed or run in machine mode (papilio_os 0.4.0)
+    PapilioOS.setHidden("wb_bram", "tutorial");
 }
 
 void PapilioWbBramOS::handleHelp(int argc, char** argv) {
