@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // wb_bram.v - Wishbone BRAM Slave
 // Simple block RAM-based Wishbone slave for testing burst and FIFO modes
 //
